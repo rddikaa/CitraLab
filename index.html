@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CitraLab - Radika Trimo Turjayanto (2517051064)</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://api.fontshare.com/css?f=general-sans&display=swap" rel="stylesheet"/>
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <h1>CitraLab</h1>
+      <p>Aplikasi Pengolahan Citra Digital Berbasis Web (HTML5 Canvas &amp; ImageData)</p>
+      <span class="badge-owner">Radika Trimo Turjayanto | 2517051064 | Fitur Pilihan (NPM[9]=4): Pelacakan Tepi</span>
+    </header>
+
+    <section class="control-panel">
+      <div class="control-row">
+        <div class="control-group">
+          <label for="inputGambarA">1. Unggah Citra A (Utama: JPG / PNG)</label>
+          <input type="file" id="inputGambarA" accept=".png,.jpg,.jpeg,image/png,image/jpeg" />
+        </div>
+
+        <div class="control-group hidden" id="groupUploadB">
+          <label for="inputGambarB" id="labelUploadB">Citra B (Kedua / Referensi)</label>
+          <input type="file" id="inputGambarB" accept=".png,.jpg,.jpeg,image/png,image/jpeg" />
+        </div>
+
+        <div class="control-group">
+          <label for="kategoriSelect">2. Kategori Fitur</label>
+          <select id="kategoriSelect">
+            <option value="konversi">Konversi Warna (Wajib)</option>
+            <option value="piksel">Operasi Piksel (Wajib)</option>
+            <option value="histogram">Histogram Citra (Wajib)</option>
+            <option value="geometri">Transformasi Geometri (Wajib)</option>
+            <option value="tepi">Pelacakan Tepi - NPM[9]=4 (Pilihan)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="fiturSelect">3. Pilih Metode / Operasi</label>
+          <select id="fiturSelect"></select>
+        </div>
+      </div>
+
+      <!-- Panel Parameter Dinamis -->
+      <div class="control-row sliders-row" id="paramsContainer">
+        <!-- Sumber Operand Aritmetika -->
+        <div class="control-group hidden" id="paramArithSource">
+          <label for="arithSourceSelect">Operand Kedua</label>
+          <select id="arithSourceSelect">
+            <option value="image">Citra B (Dua Citra)</option>
+            <option value="scalar">Nilai Konstanta (Skalar)</option>
+          </select>
+        </div>
+
+        <div class="control-group hidden" id="paramArithScalar">
+          <label for="arithConstInput">Nilai Konstanta (k)</label>
+          <input type="number" id="arithConstInput" step="0.1" value="50" />
+        </div>
+
+        <div class="checkbox-group hidden" id="paramAbsDiff">
+          <label>
+            <input type="checkbox" id="absDiffCheck" />
+            Gunakan Selisih Mutlak |A &minus; B|
+          </label>
+        </div>
+
+        <!-- Pilihan Kanal HSV / YCbCr -->
+        <div class="control-group hidden" id="paramChannelView">
+          <label for="channelViewSelect" id="labelChannelView">Tampilan Kanal</label>
+          <select id="channelViewSelect"></select>
+        </div>
+
+        <!-- Threshold Global -->
+        <div class="slider-group hidden" id="paramThreshold">
+          <label for="thresholdSlider">
+            Ambang Batas (T): <strong id="thresholdVal">128</strong>
+          </label>
+          <input type="range" id="thresholdSlider" min="0" max="255" value="128" />
+        </div>
+
+        <!-- Brightness -->
+        <div class="slider-group hidden" id="paramBrightness">
+          <label for="brightnessSlider">
+            Offset Kecerahan: <strong id="brightnessVal">40</strong>
+          </label>
+          <input type="range" id="brightnessSlider" min="-150" max="150" value="40" />
+        </div>
+
+        <!-- Contrast -->
+        <div class="slider-group hidden" id="paramContrast">
+          <label for="contrastSlider">
+            Faktor Kontras: <strong id="contrastVal">1.5&times;</strong>
+          </label>
+          <input type="range" id="contrastSlider" min="0.2" max="3.0" step="0.1" value="1.5" />
+        </div>
+
+        <!-- Adaptive Thresholding -->
+        <div class="param-pair hidden" id="paramAdaptive">
+          <div class="control-group small-group">
+            <label for="blockSizeSelect">Ukuran Jendela</label>
+            <select id="blockSizeSelect">
+              <option value="7">7 &times; 7</option>
+              <option value="11" selected>11 &times; 11</option>
+              <option value="15">15 &times; 15</option>
+              <option value="21">21 &times; 21</option>
+            </select>
+          </div>
+          <div class="slider-group small-group">
+            <label for="adaptiveCSlider">
+              Konstanta Pengurang (C): <strong id="adaptiveCVal">5</strong>
+            </label>
+            <input type="range" id="adaptiveCSlider" min="-20" max="40" value="5" />
+          </div>
+        </div>
+
+        <!-- Translasi -->
+        <div class="param-pair hidden" id="paramTranslate">
+          <div class="slider-group small-group">
+            <label for="dxSlider">Geser X (dx): <strong id="dxVal">40 px</strong></label>
+            <input type="range" id="dxSlider" min="-200" max="200" value="40" />
+          </div>
+          <div class="slider-group small-group">
+            <label for="dySlider">Geser Y (dy): <strong id="dyVal">30 px</strong></label>
+            <input type="range" id="dySlider" min="-200" max="200" value="30" />
+          </div>
+        </div>
+
+        <!-- Rotasi -->
+        <div class="slider-group hidden" id="paramRotate">
+          <label for="rotateSlider">Sudut Rotasi: <strong id="rotateVal">30&deg;</strong></label>
+          <input type="range" id="rotateSlider" min="-180" max="180" step="5" value="30" />
+        </div>
+
+        <!-- Scaling -->
+        <div class="param-pair hidden" id="paramScale">
+          <div class="slider-group small-group">
+            <label for="scaleXSlider">Skala X: <strong id="scaleXVal">1.2&times;</strong></label>
+            <input type="range" id="scaleXSlider" min="0.3" max="2.2" step="0.1" value="1.2" />
+          </div>
+          <div class="slider-group small-group">
+            <label for="scaleYSlider">Skala Y: <strong id="scaleYVal">1.2&times;</strong></label>
+            <input type="range" id="scaleYSlider" min="0.3" max="2.2" step="0.1" value="1.2" />
+          </div>
+        </div>
+
+        <!-- Flipping -->
+        <div class="control-group hidden" id="paramFlip">
+          <label for="flipSelect">Arah Pencerminan (Flip)</label>
+          <select id="flipSelect">
+            <option value="horizontal">Horizontal (Sumbu Vertikal / Kiri-Kanan)</option>
+            <option value="vertical">Vertikal (Sumbu Horizontal / Atas-Bawah)</option>
+            <option value="both">Keduanya (Horizontal + Vertikal)</option>
+          </select>
+        </div>
+
+        <!-- Pelacakan Tepi (NPM[9]=4) -->
+        <div class="edge-controls hidden" id="paramEdge">
+          <div class="control-group small-group">
+            <label for="edgeMethod1">Metode Tepi 1</label>
+            <select id="edgeMethod1">
+              <option value="sobel" selected>Sobel (3&times;3)</option>
+              <option value="prewitt">Prewitt (3&times;3)</option>
+              <option value="roberts">Roberts Cross (2&times;2)</option>
+            </select>
+          </div>
+          <div class="control-group small-group" id="groupEdgeMethod2">
+            <label for="edgeMethod2">Metode Tepi 2 (Pembanding)</label>
+            <select id="edgeMethod2">
+              <option value="sobel">Sobel (3&times;3)</option>
+              <option value="prewitt" selected>Prewitt (3&times;3)</option>
+              <option value="roberts">Roberts Cross (2&times;2)</option>
+            </select>
+          </div>
+          <div class="control-group small-group">
+            <label for="edgeOutputMode">Mode Output</label>
+            <select id="edgeOutputMode">
+              <option value="binary" selected>Biner (Threshold)</option>
+              <option value="magnitude">Magnitudo Grayscale</option>
+            </select>
+          </div>
+          <div class="checkbox-group">
+            <label>
+              <input type="checkbox" id="edgeCompareCheck" checked />
+              Bandingkan 2 Metode Berdampingan
+            </label>
+          </div>
+          <div class="checkbox-group" id="groupEdgeInvert">
+            <label>
+              <input type="checkbox" id="edgeInvertCheck" />
+              Garis Hitam di Latar Putih
+            </label>
+          </div>
+        </div>
+
+        <div class="button-group">
+          <button type="button" id="btnProses" class="btn-primary">Terapkan Proses</button>
+          <button type="button" id="btnReset" class="btn-secondary">Reset</button>
+          <button type="button" id="btnDownload1" class="btn-accent">Unduh Hasil 1</button>
+          <button type="button" id="btnDownload2" class="btn-accent hidden">Unduh Hasil 2</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="canvas-grid">
+      <div class="canvas-card">
+        <h2>Citra Asli (Input A)</h2>
+        <div class="canvas-wrap">
+          <canvas id="canvasAsli"></canvas>
+        </div>
+        <p id="infoCitraA" class="meta-text">Belum ada citra A yang diunggah.</p>
+      </div>
+
+      <div class="canvas-card">
+        <h2><span id="labelHasil1">Citra Hasil</span></h2>
+        <div class="canvas-wrap">
+          <canvas id="canvasHasil1"></canvas>
+        </div>
+        <p id="infoStatus1" class="meta-text">Siap memproses citra.</p>
+      </div>
+
+      <div class="canvas-card hidden" id="canvasCard2">
+        <h2><span id="labelHasil2">Citra Hasil Pembanding</span></h2>
+        <div class="canvas-wrap">
+          <canvas id="canvasHasil2"></canvas>
+        </div>
+        <p id="infoStatus2" class="meta-text">Menunggu proses perbandingan.</p>
+      </div>
+    </section>
+
+    <section class="tech-grid">
+      <div class="tech-card">
+        <h3>Informasi Teknis, Rumus &amp; Analisis</h3>
+        <pre id="infoTeknis">Unggah Citra A, pilih kategori serta metode, lalu klik "Terapkan Proses" untuk melihat rumus, matriks kernel, dan statistik hasil.</pre>
+      </div>
+
+      <div class="tech-card">
+        <h3 id="labelHistogram">Histogram Intensitas Hasil</h3>
+        <canvas id="canvasHistogram" width="388" height="120"></canvas>
+        <p id="infoHistogram" class="meta-text">Sumbu X: Intensitas (0–255) | Sumbu Y: Frekuensi / Probabilitas</p>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
